@@ -1,50 +1,53 @@
 package pl.simplecheat;
 
-import club.minnced.discord.rpc.DiscordEventHandlers;
-import club.minnced.discord.rpc.DiscordRPC;
-import club.minnced.discord.rpc.DiscordRichPresence;
+import com.jagrosh.discordipc.IPCClient;
+import com.jagrosh.discordipc.IPCListener;
+import com.jagrosh.discordipc.entities.RichPresence;
+import java.time.OffsetDateTime;
 
 public class DiscordRP {
 
-    private boolean running = true;
-    private long created = 0;
+    private IPCClient client;
+    private OffsetDateTime startTime;
+    private boolean connected = false;
 
     public void start() {
-        this.created = System.currentTimeMillis();
-        DiscordRPC lib = DiscordRPC.INSTANCE;
-        String applicationId = "1580648494786683081"; // Wklej tutaj swoje ID z Discord Developer Portal
-        String steamId = "";
-
-        DiscordEventHandlers handlers = new DiscordEventHandlers();
-        lib.Discord_Initialize(applicationId, handlers, true, steamId);
-
-        Thread rpcThread = new Thread(() -> {
-            while (running && !Thread.currentThread().isInterrupted()) {
-                lib.Discord_RunCallbacks();
-                try {
-                    Thread.sleep(2000);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
+        this.startTime = OffsetDateTime.now();
+        this.client = new IPCClient(1580648494786683081L);
+        this.client.setListener(new IPCListener() {
+            @Override
+            public void onReady(IPCClient client) {
+                connected = true;
+                update("W menu głównym", "Axeor Client");
             }
-        }, "Discord-RPC-Callback");
-        rpcThread.setDaemon(true);
-        rpcThread.start();
+        });
+
+        new Thread(() -> {
+            try {
+                client.connect();
+            } catch (Exception ignored) {
+            }
+        }, "Discord-IPC-Thread").start();
     }
 
     public void shutdown() {
-        running = false;
-        DiscordRPC.INSTANCE.Discord_Shutdown();
+        if (connected && client != null) {
+            try {
+                client.close();
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     public void update(String details, String state) {
-        DiscordRichPresence presence = new DiscordRichPresence();
-        presence.startTimestamp = created / 1000L;
-        presence.details = details;
-        presence.state = state;
-        presence.largeImageKey = "logo"; // Nazwa obrazka wgranego w Rich Presence -> Art Assets
-        presence.largeImageText = "Axeor Client";
+        if (!connected || client == null) return;
 
-        DiscordRPC.INSTANCE.Discord_UpdatePresence(presence);
+        RichPresence.Builder builder = new RichPresence.Builder();
+        builder.setDetails(details)
+               .setState(state)
+               .setStartTimestamp(startTime)
+               .setLargeImage("logo", "Axeor Client");
+
+        client.sendRichPresence(builder.build());
     }
 }
