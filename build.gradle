@@ -14,25 +14,15 @@ repositories {
     maven { url 'https://jitpack.io' }
 }
 
-configurations.all {
-    resolutionStrategy.dependencySubstitution {
-        substitute module('club.minnced:discord-rpc-release') using module('com.github.MinnDevelopment:discord-rpc-release:v3.4.0')
-    }
-}
-
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    implementation "com.github.MinnDevelopment:java-discord-rpc:v2.0.2"
-    include "com.github.MinnDevelopment:java-discord-rpc:v2.0.2"
-
-    include "com.github.MinnDevelopment:discord-rpc-release:v3.4.0"
-
-    implementation "net.java.dev.jna:jna:5.14.0"
-    include "net.java.dev.jna:jna:5.14.0"
+    // Lekka biblioteka DiscordIPC w czystej Javie (pakowana bezpośrednio do .jar)
+    implementation "com.github.jagrosh:DiscordIPC:0.4"
+    include "com.github.jagrosh:DiscordIPC:0.4"
 }
 
 processResources {
