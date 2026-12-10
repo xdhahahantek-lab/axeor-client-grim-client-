@@ -12,7 +12,7 @@ public class DiscordRP {
     public void start() {
         this.created = System.currentTimeMillis();
         DiscordRPC lib = DiscordRPC.INSTANCE;
-        String applicationId = "TWOJE_APPLICATION_ID"; // Wklej tutaj swoje ID z Discord Developer Portal
+        String applicationId = "1502973047865606235"; // Wklej tutaj swoje ID z Discord Developer Portal
         String steamId = "";
 
         DiscordEventHandlers handlers = new DiscordEventHandlers();
