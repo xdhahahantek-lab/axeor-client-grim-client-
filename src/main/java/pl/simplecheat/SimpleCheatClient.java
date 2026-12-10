@@ -1,5 +1,6 @@
 package pl.simplecheat;
-
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -11,16 +12,36 @@ import org.lwjgl.glfw.GLFW;
 
 public class SimpleCheatClient implements ClientModInitializer {
 
-	private static KeyBinding guiKey;
+    private static KeyBinding guiKey;
+    public static final DiscordRP DISCORD_RP = new DiscordRP();
 
-	@Override
-	public void onInitializeClient() {
-		guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-				"key.simplecheat.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.simplecheat"));
+    @Override
+    public void onInitializeClient() {
+        guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.simplecheat.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.simplecheat"));
 
-		HudRenderCallback.EVENT.register(Hud::render);
-		ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
-	}
+        HudRenderCallback.EVENT.register(Hud::render);
+        ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
+
+        DISCORD_RP.start();
+        DISCORD_RP.update("W menu głównym", "Axeor Client");
+
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            if (client.getCurrentServerEntry() != null) {
+                DISCORD_RP.update("Gra wieloosobowa", "Serwer: " + client.getCurrentServerEntry().address);
+            } else {
+                DISCORD_RP.update("Gra jednoosobowa", "Własny świat");
+            }
+        });
+
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            DISCORD_RP.update("W menu głównym", "Axeor Client");
+        });
+
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            DISCORD_RP.shutdown();
+        });
+    }
 
 	private void onTick(MinecraftClient mc) {
 		while (guiKey.wasPressed()) {
